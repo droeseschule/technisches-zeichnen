@@ -1,1 +1,1 @@
-window.TECH = {url:'https://zitmvcoiqbtqahkjvkcv.supabase.co',key:'sb_publishable_rdFAH2iUdkSbZZlbE3K9-w_5sujr5f9',video:'',worksheetReady:false};
+window.TECH = {url:'https://zitmvcoiqbtqahkjvkcv.supabase.co',key:'sb_publishable_rdFAH2iUdkSbZZlbE3K9-w_5sujr5f9',video:'material/erklaervideo.mp4',worksheetReady:false};
