@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const names=['','Leicht','Mittel','Schwer'];
+const names=['','Einfach','Mittel','Schwer'];
 const randomHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
 function say(s){if(!('speechSynthesis' in window)){alert('Vorlesen wird von diesem Browser nicht unterstützt.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='de-DE';u.rate=.88;speechSynthesis.speak(u)}
 function getStore(key,session=false){try{return JSON.parse((session?sessionStorage:localStorage).getItem(key)||'null')}catch{return null}}
