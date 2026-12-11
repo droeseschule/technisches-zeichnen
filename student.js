@@ -278,18 +278,21 @@ function qualityDrawing(q,found=[]){
 }
 function showQuiz(q,message=''){
  const z=quizData[q],found=s.quizzes[q]||[],total=z.filter(a=>a.good!==undefined).length;
- modal('<h2>Qualitätskontrolle '+q+' – '+esc(quizNames[q])+'</h2><p>Tippe auf die Stelle, an der du einen Fehler vermutest. Wähle anschließend die passende Erklärung.</p>'+
+
+ const overlay=$('#modal');
+ overlay.innerHTML='<div class="overlay quality-fullscreen"><section class="quality-fullscreen-page" role="dialog" aria-modal="true" aria-labelledby="qualitytitle">'+
+ '<div class="quality-top"><div><h2 id="qualitytitle">Qualitätskontrolle '+q+' – '+esc(quizNames[q])+'</h2><strong class="quality-count">'+found.length+' / '+total+' Fehler gefunden</strong></div><button type="button" class="secondary" id="quizexit">← Zurück zur Auswahl</button></div>'+
+ '<p class="quality-instruction">Tippe auf die Stelle, an der du einen Fehler vermutest. Wähle anschließend die passende Erklärung.</p>'+
  '<div class="diagram quality-diagram" id="qualitypicture">'+qualityDrawing(q,found)+'</div>'+
- '<p><strong>'+found.length+' / '+total+' Fehler gefunden</strong></p><div id="question" aria-live="polite">'+(message?'<p>'+esc(message)+'</p>':'')+(found.length===total?'<p class="success">Alle Fehler gefunden! Gut gemacht.</p>':'')+'</div>'+
- '<details style="margin:16px 0"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">Symbole und schwierige Wörter</summary>'+combinedHelp(glossaryPages.bonus)+'</details><button class="secondary" id="quizexit">Zurück zur Auswahl</button>');
- const drawer=$('#modal').querySelector('.drawer');drawer.classList.add('quality-drawer');
- act('quizexit',()=>{$('#modal').innerHTML='';render()});
+ '<div class="quality-bottom"><div id="question" aria-live="polite">'+(message?'<p>'+esc(message)+'</p>':'')+(found.length===total?'<p class="success">Alle Fehler gefunden! Gut gemacht.</p>':'')+'</div>'+
+ '<details class="quality-terms"><summary>Symbole und schwierige Wörter</summary><div class="quality-terms-content">'+combinedHelp(glossaryPages.bonus)+'</div></details></div></section></div>';
+ act('quizexit',()=>{overlay.innerHTML='';render();});
  const qa=$('#question');
  function select(i){
    const item=z[i];if(!item)return;
    if(found.includes(item.id)){qa.textContent='Diesen Fehler hast du schon erklärt.';return;}
    if(item.good===undefined){qa.textContent='Diese Stelle ist richtig. Suche weiter.';return;}
-   qa.innerHTML='<p><strong>'+esc(item.label)+': Warum ist das falsch?</strong></p>'+item.opts.map((o,j)=>'<button type="button" class="secondary quality-answer" data-answer="'+j+'" style="width:100%;margin-bottom:7px">'+esc(o)+'</button>').join('')+'<p id="qfeedback" role="status"></p>';
+   qa.innerHTML='<p><strong>'+esc(item.label)+': Warum ist das falsch?</strong></p><div class="quality-answers">'+item.opts.map((o,j)=>'<button type="button" class="secondary quality-answer" data-answer="'+j+'" style="width:100%;margin-bottom:7px">'+esc(o)+'</button>') .join('')+'</div><p id="qfeedback" role="status"></p>';
    qa.querySelectorAll('.quality-answer').forEach(b=>b.onclick=()=>{if(+b.dataset.answer===item.good){s.quizzes[q]=[...found,item.id];persist();showQuiz(q,'Richtig! Du hast den Fehler erklärt.')}else $('#qfeedback').textContent='Noch nicht richtig. Überlege erneut.';});
  }
  document.querySelectorAll('[data-quality-zone]').forEach(el=>{
