@@ -143,7 +143,7 @@ if(p==='video'&&TECH.introVideo){let v=$('#video');let capture=()=>{let a=[...(s
 if(p==='measure'&&$('#measureform'))$('#measureform').onsubmit=e=>{e.preventDefault();let val=$('#value').value.trim().replace(',','.');if(!/^\d+(\.\d+)?$/.test(val)){feedback='Gib bitte nur eine Zahl ein.';render();return}let m=M[s.mi];if(Number(val)===m.n){s.values[m.id]=m.n;s.attempts=0;s.blocked=false;feedback=''}else{ s.attempts++;feedback='Das Maß stimmt noch nicht. Miss erneut.';if(s.attempts>=3){s.blocked=true;s.help=true}}persist();render()};act('unblock',()=>{s.attempts=0;s.blocked=false;s.help=false;persist();render()});act('skip',()=>{s.values[M[s.mi].id]=M[s.mi].n;render()});}
 
 const quizNames={"1":"Bohrplatte","2":"Stufenstück","3":"Platte mit zwei Bohrungen"};
-const quizData={"1":[{"id":"wide","x":62,"y":21,"w":176,"h":35,"label":"Obere Maßlinie","opts":["Die Maßlinie ist zu dick.","Die Maßzahl braucht ein mm.","Die Maßpfeile sind zu klein."],"good":0},{"id":"diameter","x":184,"y":164,"w":76,"h":30,"label":"Bohrungsangabe","opts":["Die Maßzahl steht zu weit oben.","Das Durchmesserzeichen fehlt.","Die Körperkante muss dünner sein."],"good":1},{"id":"height","x":251,"y":62,"w":38,"h":96,"label":"Senkrechte Bemaßung"},{"id":"edge","x":54,"y":83,"w":29,"h":60,"label":"Linke Körperkante"},{"id":"hole","x":125,"y":85,"w":50,"h":50,"label":"Bohrung und Mittellinien"}],"2":[{"id":"arrow","x":55,"y":22,"w":119,"h":35,"label":"Obere Maßlinie","opts":["Die Maßzahl ist zu groß.","Ein Maßpfeil fehlt.","Die Maßhilfslinien sind zu dick."],"good":1},{"id":"unit","x":56,"y":193,"w":196,"h":32,"label":"Untere Maßzahl","opts":["Bei der Maßzahl darf die Einheit mm nicht stehen.","Die Maßzahl muss senkrecht stehen.","Die Körperkante ist zu dick."],"good":0},{"id":"leftheight","x":12,"y":65,"w":41,"h":117,"label":"Linke Bemaßung"},{"id":"stepheight","x":254,"y":60,"w":45,"h":57,"label":"Rechte Bemaßung"},{"id":"step","x":153,"y":96,"w":98,"h":33,"label":"Stufe des Werkstücks"},{"id":"bottomedge","x":85,"y":164,"w":138,"h":25,"label":"Untere Körperkante"}],"3":[{"id":"number","x":61,"y":9,"w":198,"h":26,"label":"Gesamtlänge","opts":["Die Maßzahl steht unter statt über der Maßlinie.","Die Maßpfeile fehlen.","Die Maßzahl braucht ein mm."],"good":0},{"id":"edge","x":53,"y":104,"w":30,"h":54,"label":"Linke Körperkante","opts":["Die sichtbare Körperkante muss eine breite durchgezogene Linie sein.","Die Körperkante muss eine dünne Linie sein.","Die Linie ist eine richtige Mittellinie."],"good":0},{"id":"centerlines","x":91,"y":110,"w":39,"h":39,"label":"Erste Bohrung","opts":["Die Bohrung ist zu klein.","Die Mittellinien fehlen.","Das Durchmesserzeichen ist falsch."],"good":1},{"id":"position2","x":127,"y":35,"w":94,"h":17,"label":"Zweite Bohrungsposition"},{"id":"position1","x":61,"y":52,"w":59,"h":25,"label":"Erste Bohrungsposition"},{"id":"height","x":277,"y":84,"w":38,"h":91,"label":"Gesamthöhe"},{"id":"otherhole","x":189,"y":109,"w":42,"h":42,"label":"Zweite Bohrung"},{"id":"dia","x":225,"y":197,"w":88,"h":25,"label":"Bohrungsangabe"},{"id":"centerheight","x":254,"y":133,"w":22,"h":42,"label":"Höhe der Bohrungsmitte"}]};
+const quizData={"1":[{"id":"wide","x":62,"y":19,"w":176,"h":25,"label":"Obere Maßlinie","opts":["Die Maßlinie ist zu dick.","Die Maßzahl braucht ein mm.","Die Maßpfeile sind zu klein."],"good":0},{"id":"diameter","x":184,"y":164,"w":76,"h":30,"label":"Bohrungsangabe","opts":["Die Maßzahl steht zu weit oben.","Das Durchmesserzeichen fehlt.","Die Körperkante muss dünner sein."],"good":1},{"id":"height","x":256,"y":62,"w":34,"h":96,"label":"Senkrechte Bemaßung"},{"id":"edge","x":54,"y":83,"w":29,"h":60,"label":"Linke Körperkante"},{"id":"hole","x":125,"y":85,"w":50,"h":50,"label":"Bohrung und Mittellinien"}],"2":[{"id":"arrow","x":55,"y":32,"w":119,"h":29,"label":"Obere Maßlinie","opts":["Die Maßzahl ist zu groß.","Ein Maßpfeil fehlt.","Die Maßhilfslinien sind zu dick."],"good":1},{"id":"unit","x":56,"y":188,"w":196,"h":29,"label":"Untere Maßzahl","opts":["Bei der Maßzahl darf die Einheit mm nicht stehen.","Die Maßzahl muss senkrecht stehen.","Die Körperkante ist zu dick."],"good":0},{"id":"leftheight","x":25,"y":65,"w":28,"h":117,"label":"Linke Bemaßung"},{"id":"stepheight","x":254,"y":60,"w":45,"h":57,"label":"Rechte Bemaßung"},{"id":"step","x":153,"y":96,"w":98,"h":33,"label":"Stufe des Werkstücks"},{"id":"bottomedge","x":85,"y":164,"w":138,"h":25,"label":"Untere Körperkante"}],"3":[{"id":"number","x":61,"y":30,"w":198,"h":23,"label":"Gesamtlänge","opts":["Die Maßzahl steht unter statt über der Maßlinie.","Die Maßpfeile fehlen.","Die Maßzahl braucht ein mm."],"good":0},{"id":"edge","x":53,"y":104,"w":30,"h":54,"label":"Linke Körperkante","opts":["Die sichtbare Körperkante muss eine breite durchgezogene Linie sein.","Die Körperkante muss eine dünne Linie sein.","Die Linie ist eine richtige Mittellinie."],"good":0},{"id":"centerlines","x":91,"y":110,"w":39,"h":39,"label":"Erste Bohrung","opts":["Die Bohrung ist zu klein.","Die Mittellinien fehlen.","Das Durchmesserzeichen ist falsch."],"good":1},{"id":"position2","x":128,"y":54,"w":93,"h":13,"label":"Zweite Bohrungsposition"},{"id":"position1","x":61,"y":67,"w":59,"h":15,"label":"Erste Bohrungsposition"},{"id":"height","x":277,"y":84,"w":38,"h":91,"label":"Gesamthöhe"},{"id":"otherhole","x":189,"y":109,"w":42,"h":42,"label":"Zweite Bohrung"},{"id":"dia","x":225,"y":197,"w":88,"h":25,"label":"Bohrungsangabe"},{"id":"centerheight","x":258,"y":133,"w":19,"h":42,"label":"Höhe der Bohrungsmitte"}]};
 function qualityDrawing(q,found=[],hint=false){
  const ink='#18252e', H=q===2?235:240;
  let parts=['<svg class="quality-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 '+H+'" role="group" aria-label="Technische Zeichnung zur Fehlersuche">'];
@@ -156,25 +156,25 @@ function qualityDrawing(q,found=[],hint=false){
  const hole=(x,y,r,center=true)=>{parts.push('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+ink+'" stroke-width="1.5"/>');if(center){line(x-r-5,y,x+r+5,y,.5,'7 2 1 2');line(x,y-r-5,x,y+r+5,.5,'7 2 1 2')}};
  if(q===1){
    path('M70 70 H230 V150 H70 Z');hole(150,110,16);
-   line(70,67,70,36);line(230,67,230,36);horizontal(70,230,40,'80',{thick:true});
-   line(233,70,274,70);line(233,150,274,150);vertical(270,70,150,'40');
+   line(70,67,70,32);line(230,67,230,32);horizontal(70,230,36,'80',{thick:true});
+   line(233,70,268,70);line(233,150,268,150);vertical(264,70,150,'40');
    path('M161.3 121.3 L202 174 H246',.55);arrow(161.3,121.3,.586,.81);text(225,170,'16');
-   line(150,91,150,57);line(70,67,70,57);horizontal(70,150,61,'40');
-   line(169,110,253,110);line(233,150,253,150);vertical(249,110,150,'20');
+   line(150,91,150,46);horizontal(70,150,50,'40');
+   line(169,110,254,110);vertical(250,110,150,'20');
  }else if(q===2){
    path('M64 70 H164 V110 H244 V180 H64 Z');
-   line(64,67,64,36);line(164,67,164,36);horizontal(64,164,40,'50',{noRight:true});
-   line(64,183,64,212);line(244,183,244,212);horizontal(64,244,208,'90 mm');
-   line(61,70,30,70);line(61,180,30,180);vertical(34,70,180,'55');
-   line(167,70,278,70);line(247,110,278,110);vertical(274,70,110,'20');
+   line(64,67,64,46);line(164,67,164,46);horizontal(64,164,50,'50',{noRight:true});
+   line(64,183,64,204);line(244,183,244,204);horizontal(64,244,200,'90 mm');
+   line(61,70,40,70);line(61,180,40,180);vertical(44,70,180,'55');
+   line(167,70,268,70);line(247,110,268,110);vertical(264,70,110,'20');
  }else{
    path('M70 90 H250 V170 H70');path('M70 170 V90',1.65,'8 5');
    hole(110,130,14,false);hole(210,130,14,true);
-   line(70,87,70,16);line(250,87,250,16);horizontal(70,250,20,'90',{below:true});
-   line(210,111,210,34);horizontal(70,210,38,'70');
-   line(110,111,110,52);horizontal(70,110,56,'20');
-   line(253,90,289,90);line(253,170,289,170);vertical(285,90,170,'40');
-   line(229,130,270,130);line(253,170,270,170);vertical(266,130,170,'20');
+   line(70,87,70,38);line(250,87,250,38);horizontal(70,250,42,'90',{below:true});
+   line(210,111,210,52);horizontal(70,210,56,'70');
+   line(110,111,110,66);horizontal(70,110,70,'20');
+   line(253,90,288,90);line(253,170,288,170);vertical(284,90,170,'40');
+   line(229,130,274,130);vertical(270,130,170,'20');
    path('M220 140 L244 208 H309',.55);arrow(220,140,.333,.943);text(276,204,'2 × Ø 14');
  }
  const zones=quizData[q];
@@ -204,7 +204,7 @@ function showQuiz(q,hint=false,message=''){
    el.onclick=e=>{e.stopPropagation();select(Number(el.dataset.qualityZone));};
    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(Number(el.dataset.qualityZone));}};
  });
- act('qualitypicture',()=>{qa.textContent='An dieser Stelle ist kein Fehler markiert. Suche weiter.';});
+ act('qualitypicture',()=>{qa.textContent='Dort hast du keinen Fehler gefunden. Suche weiter.';});
 }
 function login(){s=fresh();conn(true);render();persist()}
 async function begin(){if(new URLSearchParams(location.search).has('test')){try{await teacherAuth();test=true;s=fresh();s.watched=true;conn(true);render();return}catch{app.innerHTML='<p class="notice">Der Testmodus ist nur für angemeldete Lehrkräfte verfügbar. <a href="lehrkraft.html">Zur Anmeldung</a></p>';return}}
