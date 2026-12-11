@@ -7,12 +7,90 @@ function conn(ok){connected=ok;$('#connection').textContent=test?'Testmodus':!s?
 function persist(){if(!s||test)return;setStore(KEY,s);if(!s.id)return;let snapshot={level:s.level,step:stepName(),percent:percent(),help:s.help,blocked:s.blocked,finished:['bonus','end'].includes(s.page),updated_at:new Date().toISOString()};let who={...s};saveQueue=saveQueue.catch(()=>{}).then(async()=>{try{let r=await rest('tech_progress','id=eq.'+who.id,{method:'PATCH',body:snapshot,student:who,prefer:'return=representation'});if(!r?.length)throw Error('Sitzung beendet');conn(true)}catch{conn(false)}})}
 function go(page){s.page=page;feedback='';persist();render();window.scrollTo(0,0)}
 async function heartbeat(){if(!s||test||!s.id)return;let who=s;saveQueue=saveQueue.catch(()=>{}).then(async()=>{try{let r=await rest('tech_progress','id=eq.'+who.id+'&select=help,blocked',{method:'PATCH',body:{updated_at:new Date().toISOString()},student:who,prefer:'return=representation'});if(!r?.length)throw Error('Sitzung beendet');if(s===who&&!s.blocked&&s.help!==r[0].help){s.help=r[0].help;setStore(KEY,s);let b=$('#help');if(b)b.textContent=s.help?'Hilferuf gesendet':'Ich brauche Hilfe'}conn(true)}catch{conn(false)}})}
-function header(title,desc=''){return `<div class="eyebrow">${esc(stepName())}</div><h1>${esc(title)}</h1>${desc?`<p id="instruction">${esc(desc)}</p><button id="speak" class="secondary">🔊 Arbeitsauftrag anhören</button>`:''}`}
+function header(title,desc=''){return `<div class="eyebrow">${esc(stepName())}</div><h1>${esc(title)}</h1>${desc?`<p id="instruction">${esc(desc)}</p><button id="speak" class="secondary">🔊 Arbeitsauftrag anhören</button> ${stepVideoButton()}`:''}`}
 function next(label='Arbeitsschritt erledigt →'){return `<div class="row actions" style="margin-top:20px"><button id="next">${label}</button></div>`}
 function toolBar(){return `<div class="toolbar"><button class="secondary" id="back">← Zurück</button><button class="secondary" id="symbols">Erkläre mir die Symbole</button><button class="secondary" id="help">${s.id&&s.help?'Hilferuf gesendet':'Ich brauche Hilfe'}</button>${s.level&&!['video','worksheet','choose'].includes(s.page)?'<button class="secondary" id="switch">Schwierigkeit wechseln</button>':''}<button class="secondary" id="reset">Neu starten</button></div>`}
 function symbols(){modal(`<h2>Erkläre mir die Symbole</h2>${symbolData.map(([n,d,g],i)=>`<div class="symbol"><svg viewBox="0 0 100 40">${g}</svg><div><strong>${esc(n)}</strong><p>${esc(d)}</p><button class="secondary sym-audio" data-i="${i}">🔊 Anhören</button></div></div>`).join('')}`);document.querySelectorAll('.sym-audio').forEach(b=>b.onclick=()=>say(symbolData[b.dataset.i][0]+'. '+symbolData[b.dataset.i][1]))}
 function modal(html){$('#modal').innerHTML=`<div class="overlay"><aside class="drawer" role="dialog" aria-modal="true"><div class="row spread"><span class="eyebrow">Werkstatt-Hilfe</span><button class="secondary" id="close">Schließen ×</button></div>${html}</aside></div>`;act('close',()=>$('#modal').innerHTML='');$('#close').focus()}
 function startDraw(){s.stage=s.level===1?2:s.level===2?1:0;if(s.stage===4)go('measure');else go('draw')}
+
+/* Abschnitte des vorhandenen Erklärvideos (Sekunden). Keine zusätzlichen Videodateien. */
+const drawingClips=[
+  [[12,29,'Sichtbare Körperkanten']],
+  [[53,113,'Maßbezugskante und Abstände'],[113,188,'Maßhilfslinien nach oben'],[188,230,'Maßhilfslinien nach rechts']],
+  [[230,312,'Waagerechte Maßlinien'],[312,336,'Senkrechte Maßlinien']],
+  [[336,384,'Maßpfeile einzeichnen und vergleichen']]
+];
+const measurementClips={
+ length:[446,458,'Gesamtlänge'],
+ height:[458,478,'Senkrechte Maßzahlen'],
+ p1:[402,426,'Erste Maßzahl'],
+ p2:[426,430,'Zweite Maßzahl'],
+ p3:[430,446,'Dritte und vierte Maßzahl'],
+ p4:[430,446,'Dritte und vierte Maßzahl'],
+ center:[458,478,'Senkrechte Maßzahlen'],
+ dia:[492,526,'Bohrungsangaben, Durchmesser und Bohrtiefe']
+};
+function stepClips(){
+ if(!TECH.video||!s)return [];
+ if(s.page==='collect')return [[6,12,'Das brauchst du']];
+ if(s.page==='draw')return drawingClips[s.stage]||[];
+ if(s.page==='measure'){
+   let m=M[s.mi];
+   // Das Video nennt die Sollmaße. Die konkrete Maßzahl bleibt bis zur richtigen Messung gesperrt.
+   if(s.values[m.id]===undefined&&!test)return m.id==='dia'?[[38,53,'Mittellinien und Bohrungsmitte']]:[[384,402,'Maßzahlen richtig eintragen']];
+   return measurementClips[m.id]?[measurementClips[m.id]]:[];
+ }
+ if(['self','partner','bonus'].includes(s.page))return [[526,590,'Zeichnung kontrollieren']];
+ if(s.page==='solution')return [[590,600,'Fertige technische Zeichnung']];
+ return [];
+}
+function stepVideoButton(){
+ return stepClips().length?'<button type="button" class="secondary" id="stepvideo">▶ Zeige mir diesen Arbeitsschritt im Video</button>':'';
+}
+function openStepVideo(){
+ const clips=stepClips();if(!clips.length)return;
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ const beforeMeasure=s.page==='measure'&&s.values[M[s.mi].id]===undefined&&!test;
+ modal('<h2>Dein Arbeitsschritt im Video</h2><p class="muted">'+(beforeMeasure?'Miss zuerst selbst. Die passende Stelle mit der konkreten Maßzahl kannst du nach der richtigen Eingabe ansehen.':'Wähle bei Bedarf einen Abschnitt. Du kannst ihn beliebig oft wiederholen.')+'</p>'+
+   '<div class="stack" id="clipchoices">'+clips.map((c,i)=>'<button type="button" class="secondary clip-choice" data-clip="'+i+'">'+esc(c[2])+'</button>').join('')+'</div>'+
+   '<h3 id="cliptitle" style="margin-top:16px"></h3><video id="clipvideo" playsinline preload="metadata" aria-label="Video zum Arbeitsschritt"></video>'+
+   '<progress id="clipprogress" value="0" max="1" style="width:100%" aria-label="Fortschritt des Videoabschnitts"></progress>'+
+   '<p id="clipstatus" class="muted" role="status">Video wird geladen.</p><div class="row"><button id="clipplay" type="button" disabled>▶ Abspielen</button><button id="clipagain" type="button" class="secondary" disabled>↻ Wiederholen</button></div>'+
+   '<button id="clipback" type="button" class="secondary" style="margin-top:16px;width:100%">Zurück zum Arbeitsschritt</button>');
+ const drawer=$('#modal').querySelector('.drawer');drawer.style.width='min(920px,100%)';
+ const v=$('#clipvideo'), play=$('#clipplay'), again=$('#clipagain'), status=$('#clipstatus'), bar=$('#clipprogress');
+ let start=0,end=0,ready=false,finished=false,disposed=false,version=0;
+ function stopAtEnd(){if(finished||disposed)return;finished=true;v.pause();status.textContent='Abschnitt beendet. Du kannst ihn wiederholen oder weiterarbeiten.';play.textContent='▶ Erneut abspielen';bar.value=bar.max;}
+ function update(){if(!ready||disposed||v.seeking)return;bar.value=Math.max(0,Math.min(end-start,v.currentTime-start));if(v.currentTime>=end-.06)stopAtEnd();}
+ function launch(){if(!ready||disposed)return;if(finished||v.currentTime<start-.1||v.currentTime>=end-.1){finished=false;v.currentTime=start;bar.value=0}status.textContent='';let p=v.play();if(p&&p.catch)p.catch(()=>{if(!disposed){status.textContent='Tippe auf Abspielen, um das Video zu starten.';play.textContent='▶ Abspielen';}})}
+ function load(i){
+   const c=clips[i];version++;ready=false;finished=false;v.pause();start=c[0];end=c[1];
+   $('#cliptitle').textContent=c[2];bar.max=end-start;bar.value=0;play.disabled=again.disabled=true;play.textContent='▶ Abspielen';status.textContent='Video wird geladen.';
+   document.querySelectorAll('.clip-choice').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+   const current=version;
+   v.onloadedmetadata=()=>{if(disposed||current!==version)return;end=Math.min(end,v.duration||end);v.currentTime=start;ready=true;play.disabled=again.disabled=false;status.textContent='Tippe auf Abspielen.';};
+   v.onerror=()=>{if(!disposed){ready=false;play.disabled=again.disabled=true;status.textContent='Das Video konnte nicht geladen werden. Schließe die Hilfe und versuche es erneut.';}};
+   // Media fragment is a second boundary; JS handles browsers that ignore the end time.
+   v.src=TECH.video.split('#')[0]+'#t='+start+','+end;v.load();
+ }
+ v.addEventListener('timeupdate',update);
+ v.addEventListener('seeking',()=>{if(!ready||disposed)return;if(v.currentTime<start-.1)v.currentTime=start;else if(v.currentTime>end+.1){v.pause();v.currentTime=end;stopAtEnd();}});
+ v.addEventListener('ended',stopAtEnd);
+ v.addEventListener('pause',()=>{if(!disposed&&!finished){play.textContent='▶ Abspielen';if(ready&&v.currentTime>=end-.12)stopAtEnd();}});
+ v.addEventListener('play',()=>{if(!disposed){play.textContent='❚❚ Pause';status.textContent='';}});
+ play.onclick=()=>{if(v.paused||finished)launch();else v.pause();};
+ again.onclick=()=>{if(!ready)return;finished=false;v.currentTime=start;bar.value=0;launch();};
+ const close=()=>{disposed=true;clearInterval(timer);v.pause();v.removeAttribute('src');v.load();document.removeEventListener('keydown',key);$('#modal').innerHTML='';$('#stepvideo')?.focus();};
+ const key=e=>{if(e.key==='Escape')close();};
+ document.addEventListener('keydown',key);
+ // Extra guard for sparse timeupdate events; stops even on slower iPads.
+ const timer=setInterval(update,80);
+ act('close',close);act('clipback',close);
+ document.querySelectorAll('.clip-choice').forEach(b=>b.onclick=()=>load(Number(b.dataset.clip)));
+ load(0);
+}
+
 const drawTasks=[['Zeichne die Körperkanten.','Vervollständige die Körperkanten von der Ecke unten links und der Ecke oben rechts aus mit geraden, kräftigen Bleistiftlinien. Die Bohrungen sind schon eingezeichnet.'],['Zeichne die Maßhilfslinien.','Ergänze die noch fehlenden Maßhilfslinien von den Körperkanten und Bohrungsmittelpunkten nach außen. Bereits vorgedruckte Linien musst du nicht erneut zeichnen. Orientiere dich an der Abbildung.'],['Zeichne die Maßlinien.','Verbinde die Maßhilfslinien mit dünnen Linien parallel zur jeweiligen gemessenen Strecke. Beginne mit den kürzeren Maßlinien nahe am Werkstück.'],['Ergänze die Maßpfeile.','Zeichne kleine Pfeile an beiden Enden jeder Maßlinie. Die Spitzen zeigen auf die Maßhilfslinien.']];
 const checks=['Die Außenkanten sind gerade und kräftig.','Die Maßhilfslinien und Maßlinien sind dünn.','Alle Maßpfeile sind vorhanden.','Alle notwendigen Maßzahlen sind eingetragen und gut lesbar.','Das Durchmesserzeichen ist vorhanden.'];
 function back(){if(s.blocked){alert('Besprich zuerst deine Messung mit der Lehrkraft.');return}let p=s.page;if(p==='video')return;if(p==='worksheet')go('video');else if(p==='choose')go('worksheet');else if(p==='collect')go('choose');else if(p==='draw'){let min=s.level===3?0:s.level===2?1:2;if(s.stage>min){s.stage--;go('draw')}else go('collect')}else if(p==='measure'){if(s.mi>0){s.mi--;go('measure')}else{s.stage=3;go('draw')}}else if(p==='self'){s.mi=7;go('measure')}else if(p==='partner')go('self');else if(p==='solution')go('partner');else if(p==='bonus')go('solution');else if(p==='end')go('bonus')}
@@ -28,7 +106,7 @@ else if(p==='partner'){h=header('Partnerkontrolle','Tausche deine Zeichnung mit 
 else if(p==='solution'){h=header('Vergleiche mit der Lösung','Vergleiche deine Zeichnung mit der vollständigen Musterlösung. Verbessere noch vorhandene Fehler.')+diagram(drawing({values:Object.fromEntries(M.map(m=>[m.id,m.n]))}))+next('Zeichnung kontrolliert')}
 else if(p==='bonus'){h=header('Qualitätskontrolle','Dein Werkstattauftrag ist abgeschlossen. Wähle eine Zusatzaufgabe und finde die Fehler.')+`<div class="cards">${[1,2,3].map(i=>`<button class="card quiz" data-q="${i}"><span class="stars">${'★'.repeat(i)}</span><strong>Zeichnung ${i}</strong><span>${s.quizzes[i]?.length||0} von ${quizData[i].filter(z=>z.good!==undefined).length} Fehlern gefunden</span></button>`).join('')}</div>`+next('Zur Abschlussseite')}
 else if(p==='end'){h=header('Werkstattauftrag abgeschlossen!','Sehr gut! Du hast deine erste technische Zeichnung angefertigt und kontrolliert.')+'<button id="bonusagain" class="secondary">Weitere Zusatzaufgaben</button>'}
-app.innerHTML=progress+`<section class="panel">${h}</section>`+toolBar();act('speak',()=>say($('#instruction')?.textContent||''));act('symbols',symbols);act('help',()=>{if(!s.id||test){modal('<h2>Ich brauche Hilfe</h2><p>Melde dich bitte bei deiner Lehrkraft. Besprecht gemeinsam, bei welchem Arbeitsschritt du Hilfe brauchst.</p>');return}s.help=true;persist();$('#help').textContent='Hilferuf gesendet'});act('switch',switchLevel);act('back',back);act('reset',()=>{if(test){location.href='lehrkraft.html';return}if(confirm('Möchtest du wirklich neu starten? Dein lokaler Fortschritt wird gelöscht.')){setStore(KEY,null);s=null;location.reload()}});
+app.innerHTML=progress+`<section class="panel">${h}</section>`+toolBar();act('speak',()=>say($('#instruction')?.textContent||''));act('symbols',symbols);act('stepvideo',openStepVideo);act('help',()=>{if(!s.id||test){modal('<h2>Ich brauche Hilfe</h2><p>Melde dich bitte bei deiner Lehrkraft. Besprecht gemeinsam, bei welchem Arbeitsschritt du Hilfe brauchst.</p>');return}s.help=true;persist();$('#help').textContent='Hilferuf gesendet'});act('switch',switchLevel);act('back',back);act('reset',()=>{if(test){location.href='lehrkraft.html';return}if(confirm('Möchtest du wirklich neu starten? Dein lokaler Fortschritt wird gelöscht.')){setStore(KEY,null);s=null;location.reload()}});
 act('next',()=>{if(p==='video')go('worksheet');if(p==='worksheet')go('choose');if(p==='collect'){if(s.resume){delete s.resume;startDraw()}else startDraw()}if(p==='draw'){s.stage++;if(s.stage>=4)go('measure');else go('draw')}if(p==='measure'){s.attempts=0;s.mi++;if(s.mi>=M.length){s.mi=M.length-1;go('self')}else go('measure')}if(p==='self')go('partner');if(p==='partner'){s.partner=true;go('solution')}if(p==='solution')go('bonus');if(p==='bonus')go('end')});
 document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{s.level=+b.dataset.l;go('collect')});document.querySelectorAll('[data-c]').forEach(b=>b.onchange=()=>{s.done[b.dataset.c]=b.checked;persist();$('#next').disabled=!checks.every((_,i)=>s.done[i])});document.querySelectorAll('.quiz').forEach(b=>b.onclick=()=>showQuiz(+b.dataset.q));act('bonusagain',()=>go('bonus'));
 if(p==='video'&&TECH.video){let v=$('#video');let capture=()=>{let a=[...(s.videoRanges||[])];for(let i=0;i<v.played.length;i++)a.push([v.played.start(i),v.played.end(i)]);a.sort((x,y)=>x[0]-y[0]);let merged=[];for(let r of a){let last=merged[merged.length-1];if(last&&r[0]<=last[1]+.02)last[1]=Math.max(last[1],r[1]);else merged.push(r.slice())}s.videoRanges=merged;if(!test)setStore(KEY,s);return merged.reduce((a,r)=>a+r[1]-r[0],0)};v.addEventListener('pause',capture);v.addEventListener('timeupdate',capture);v.addEventListener('ended',()=>{if(capture()>=v.duration-.25){s.watched=true;persist();$('#next').disabled=false}else alert('Bitte schaue auch die übersprungenen Abschnitte an.');});v.addEventListener('ratechange',()=>{if(v.playbackRate>1)v.playbackRate=1})}
