@@ -66,34 +66,35 @@ function modal(html){$('#modal').innerHTML=`<div class="overlay"><aside class="d
 function startDraw(){s.stage=s.level===1?2:s.level===2?1:0;if(s.stage===4)go('measure');else go('draw')}
 
 /* Abschnitte des vorhandenen Erklärvideos (Sekunden). Keine zusätzlichen Videodateien. */
+// Schnittmarken am tatsächlichen Bildwechsel und in gemessenen Sprechpausen.
 const drawingClips=[
-  [[12,29,'Sichtbare Körperkanten']],
-  [[53,113,'Maßbezugskante und Abstände'],[113,188,'Maßhilfslinien nach oben'],[188,230,'Maßhilfslinien nach rechts']],
-  [[230,312,'Waagerechte Maßlinien'],[312,336,'Senkrechte Maßlinien']],
-  [[336,384,'Maßpfeile einzeichnen und vergleichen']]
+  [[12.608,29.604,'Sichtbare Körperkanten vollständig zeichnen']],
+  [[52.667,112.083,'Maßbezugskante und Abstände der Maßhilfslinien'],[112.083,186.098,'Maßhilfslinien zu den Bohrungen und zur rechten Körperkante'],[186.098,228.409,'Maßhilfslinien nach rechts']],
+  [[228.409,312.721,'Waagerechte Maßlinien'],[312.721,335.568,'Senkrechte Maßlinien']],
+  [[335.568,383.475,'Maßpfeile einzeichnen und vergleichen']]
 ];
 const measurementClips={
- length:[446,458,'Gesamtlänge'],
- height:[458,478,'Senkrechte Maßzahlen'],
- p1:[402,426,'Erste Maßzahl'],
- p2:[426,430,'Zweite Maßzahl'],
- p3:[430,446,'Dritte und vierte Maßzahl'],
- p4:[430,446,'Dritte und vierte Maßzahl'],
- center:[458,478,'Senkrechte Maßzahlen'],
- dia:[492,526,'Bohrungsangaben, Durchmesser und Bohrtiefe']
+ length:[444.946,457.255,'Gesamtlänge'],
+ height:[457.255,477.399,'Senkrechte Maßzahlen'],
+ p1:[400.141,424.789,'Erste Maßzahl'],
+ p2:[424.789,430.619,'Zweite Maßzahl'],
+ p3:[430.619,444.946,'Dritte und vierte Maßzahl'],
+ p4:[430.619,444.946,'Dritte und vierte Maßzahl'],
+ center:[457.255,477.399,'Senkrechte Maßzahlen'],
+ dia:[491.045,525.683,'Anzahl der Bohrungen, Durchmesser und Bohrtiefe']
 };
 function stepClips(){
  if(!TECH.video||!s)return [];
- if(s.page==='collect')return [[6,12,'Das brauchst du']];
+ if(s.page==='collect')return [[4.599,12.608,'Das brauchst du']];
  if(s.page==='draw')return drawingClips[s.stage]||[];
  if(s.page==='measure'){
    let m=M[s.mi];
-   // Das Video nennt die Sollmaße. Die konkrete Maßzahl bleibt bis zur richtigen Messung gesperrt.
-   if(s.values[m.id]===undefined&&!test)return m.id==='dia'?[[38,53,'Mittellinien und Bohrungsmitte']]:[[384,402,'Maßzahlen richtig eintragen']];
+   // Vor der richtigen Eingabe nur allgemeine Hilfe, keine konkrete Sollmaßzahl.
+   if(s.values[m.id]===undefined&&!test)return m.id==='dia'?[[38.104,52.667,'Mittellinien und Bohrungsmitte']]:[[383.475,400.141,'Maßzahlen richtig eintragen']];
    return measurementClips[m.id]?[measurementClips[m.id]]:[];
  }
- if(['self','partner','bonus'].includes(s.page))return [[520,550,'Zeichnung kontrollieren']];
- if(s.page==='solution')return [[590,600,'Fertige technische Zeichnung']];
+ if(['self','partner'].includes(s.page))return [[525.683,588.917,'Zeichnung kontrollieren – alle sieben Prüfpunkte']];
+ if(s.page==='solution')return [[588.917,601.18,'Fertige technische Zeichnung']];
  return [];
 }
 function stepVideoButton(){
