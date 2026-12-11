@@ -38,3 +38,9 @@
 .cw-clue small{white-space:nowrap}
 #cwactive{min-height:1.5em}
 @media(max-width:600px){.cw-clues{grid-template-columns:1fr}.cw-scroll{padding:6px}.cw-grid{margin:0}}
+
+/* Personalisierte Abschlussurkunde: nur lokale Verarbeitung. */
+.certificate-section{margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+#certificateCanvas{display:block;width:100%;max-width:760px;height:auto;margin:14px auto;border-radius:12px}
+#certificateForm{max-width:760px;margin:12px auto}
+#certificateName{font-size:1.1rem;margin-top:8px}
