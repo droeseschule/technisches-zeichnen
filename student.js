@@ -137,7 +137,7 @@ function testContentsGroups(){
 }
 function testContentsBar(){
  if(!test)return '';
- return '<div class="row spread" style="margin:0 0 16px"><button type="button" class="secondary" id="testcontents">☰ Inhaltsverzeichnis</button><a class="button secondary" href="lehrkraft.html">Zur Lehrkraft-App</a></div>';
+ return '<div class="row spread" style="margin:0 0 16px"><button type="button" id="testcontents">☰ Inhaltsverzeichnis öffnen</button><a class="button secondary" href="lehrkraft.html">Zur Lehrkraft-App</a></div>';
 }
 function testJump(target,level){
  if(!test||!s)return false;
@@ -246,7 +246,7 @@ function showQuiz(q,hint=false,message=''){
  act('qualitypicture',()=>{qa.textContent='Dort hast du keinen Fehler gefunden. Suche weiter.';});
 }
 function login(){s=fresh();conn(true);render();persist()}
-async function begin(){if(new URLSearchParams(location.search).has('test')){try{await teacherAuth();test=true;s=fresh();s.watched=true;conn(true);render();return}catch{app.innerHTML='<p class="notice">Der Testmodus ist nur für angemeldete Lehrkräfte verfügbar. <a href="lehrkraft.html">Zur Anmeldung</a></p>';return}}
+async function begin(){if(new URLSearchParams(location.search).has('test')){try{await teacherAuth();test=true;s=fresh();s.watched=true;conn(true);render();showTestContents();return}catch{app.innerHTML='<p class="notice">Der Testmodus ist nur für angemeldete Lehrkräfte verfügbar. <a href="lehrkraft.html">Zur Anmeldung</a></p>';return}}
 s=getStore(KEY);if(s&&Date.now()-s.created>=7*86400000){setStore(KEY,null);s=null}if(s){if(s.quizVersion!==2){s.quizzes={};s.quizVersion=2}if(s.checklistVersion!==2){s.done={};s.checklistVersion=2}if(s.introVersion!==TECH.introVersion){s.introVersion=TECH.introVersion;s.videoRanges=[];s.watched=false;if(s.page==='worksheet')s.page='video'}conn(true);render();persist();if(s.id||!validSession)return}else{s=fresh();conn(true);render();persist()}
 if(validSession){try{let token=randomHex(32),who={code:sessionCode,token};let sessions=await rest('tech_sessions','select=id,created_at&code=eq.'+sessionCode,{student:who});if(!sessions.length)return;let alias='Gerät '+token.slice(0,6).toUpperCase();let rows=await rest('tech_progress','select=id',{method:'POST',student:who,body:{session_id:sessions[0].id,first_name:alias,token},prefer:'return=representation'});if(s){Object.assign(s,who,{id:rows[0].id,alias,created:Date.parse(sessions[0].created_at)});conn(true);persist()}}catch{if(s){conn(false);render()}}}}
 begin();setInterval(()=>{if(s&&!test){if(Date.now()-s.created>=7*86400000){setStore(KEY,null);s=null;location.reload();return}if(s.id){if(connected)heartbeat();else persist()}}},15000);window.addEventListener('online',()=>persist());
