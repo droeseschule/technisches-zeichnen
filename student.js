@@ -111,7 +111,6 @@ const measurementClips={
 };
 function stepClips(){
  if(!TECH.video||!s)return [];
- if(s.page==='collect')return [[4.599,12.608,'Das brauchst du']];
  if(s.page==='draw')return drawingClips[s.stage]||[];
  if(s.page==='measure'){
    let m=M[s.mi];
