@@ -79,6 +79,8 @@ function combinedHelp(words){
      title='Durchmesser / Durchmesserzeichen Ø';
      if(words.includes('Bohrungsdurchmesser'))title='Bohrungsdurchmesser / Durchmesserzeichen Ø';
    }
+   const lineWeights={'Körperkante':'0,7 mm','Maßhilfslinie':'0,35 mm','Maßlinie':'0,35 mm','Maßzahl':'0,35 mm','Mittellinie':'0,35 mm','Verdeckte Körperkante':'0,5 mm'};
+   if(lineWeights[n])title+=' ('+lineWeights[n]+')';
    selected.delete(n);
    return '<div class="symbol"><svg viewBox="0 0 100 40" aria-hidden="true">'+g+'</svg><div><strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p></div></div>';
  });
